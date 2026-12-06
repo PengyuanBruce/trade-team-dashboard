@@ -651,7 +651,7 @@ tbody tr:hover{background:rgba(46,197,255,.045)}
       var f = FMT[node.getAttribute('data-fmt') || 'int'];
       var dur = 650, t0 = performance.now();
       function step(t) {
-        var p = Math.min(1, (t - t0) / dur);
+        var p = Math.min(1, Math.max(0, (t - t0) / dur));
         var e = 1 - Math.pow(1 - p, 3);
         node.textContent = f(target * e);
         if (p < 1) requestAnimationFrame(step);
