@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深圳XX公司外贸业务团队数据看板</title>
+<style>
+:root{
+  --bg:#060b13;
+  --panel-a:rgba(19,31,47,.94);
+  --panel-b:rgba(10,17,27,.94);
+  --line:rgba(255,255,255,.08);
+  --line-soft:rgba(255,255,255,.05);
+  --txt:#e9eff7;
+  --muted:#8ea3bb;
+  --dim:#63798f;
+  --accent:#ff7a29;
+  --accent-2:#ffb347;
+  --cyan:#2ec5ff;
+  --ok:#35d39f;
+  --warn:#ffc247;
+  --bad:#ff5d6c;
+  --violet:#8b7dff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Helvetica Neue",Arial,sans-serif;
+  color:var(--txt);
+  background:
+    radial-gradient(1200px 620px at 8% -8%, rgba(46,197,255,.10), transparent 62%),
+    radial-gradient(1000px 560px at 92% -4%, rgba(255,122,41,.11), transparent 58%),
+    radial-gradient(900px 700px at 50% 110%, rgba(139,125,255,.07), transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:34px;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(closest-side at 50% 0%,#000,transparent 85%);
+}
+.wrap{position:relative;z-index:1;max-width:1480px;margin:0 auto;padding:0 26px}
+.num,.money{font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.topbar{padding:30px 0 24px;border-bottom:1px solid var(--line-soft);margin-bottom:24px}
+.topbar-in{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:15px;min-width:0}
+.logo{
+  width:48px;height:48px;border-radius:13px;flex:none;
+  background:linear-gradient(135deg,#ff7a29,#ffc247);
+  display:grid;place-items:center;color:#261204;font-weight:800;font-size:16px;letter-spacing:.5px;
+  box-shadow:0 10px 26px rgba(255,122,41,.32);
+}
+h1{font-size:25px;font-weight:700;letter-spacing:.4px;line-height:1.3}
+.sub{font-size:12.5px;color:var(--muted);margin-top:7px;letter-spacing:.2px}
+.meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.chip{
+  font-size:11.5px;color:var(--muted);padding:6px 11px;border-radius:8px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line);white-space:nowrap;
+}
+.chip b{color:#cfdcea;font-weight:600}
+.chip.dim{color:var(--dim)}
+.tag{
+  font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid transparent;
+  white-space:nowrap;font-weight:500;
+}
+.tag.ok{color:#8ff2cd;background:rgba(53,211,159,.12);border-color:rgba(53,211,159,.30)}
+.tag.warn{color:#ffdc95;background:rgba(255,194,71,.12);border-color:rgba(255,194,71,.32)}
+.tag.bad{color:#ffa3ac;background:rgba(255,93,108,.12);border-color:rgba(255,93,108,.32)}
+.tag.info{color:#9cdcff;background:rgba(46,197,255,.12);border-color:rgba(46,197,255,.30)}
+.tag.plain{color:var(--muted);background:rgba(255,255,255,.05);border-color:var(--line)}
+
+/* ---------- section ---------- */
+.sec{margin-top:28px}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.idx{
+  font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:1px;
+  border:1px solid rgba(255,122,41,.38);background:rgba(255,122,41,.08);
+  border-radius:8px;padding:4px 9px;
+}
+.sec-head h2{font-size:16.5px;font-weight:600;letter-spacing:.3px}
+.sec-head p{font-size:11.5px;color:var(--dim);margin-top:4px}
+.sec-meta{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.sec-meta b{color:#d5e2f0;font-weight:600}
+
+/* ---------- panel & grid ---------- */
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}
+.kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpis.eight{grid-template-columns:repeat(8,minmax(0,1fr))}
+.kpis.nine{grid-template-columns:repeat(9,minmax(0,1fr))}
+.kpis.nine .kpi-value{font-size:21px}
+.kpis.nine .kpi-label{font-size:11px}
+.panel{
+  background:linear-gradient(180deg,var(--panel-a),var(--panel-b));
+  border:1px solid var(--line);border-radius:16px;padding:16px 18px 14px;
+  position:relative;overflow:hidden;
+}
+.panel::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);
+}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.panel-h h3{font-size:13.5px;font-weight:600;letter-spacing:.2px}
+.panel-h .hint{font-size:11px;color:var(--dim)}
+
+/* ---------- kpi card ---------- */
+.kpi{
+  background:linear-gradient(180deg,var(--panel-a),var(--panel-b));
+  border:1px solid var(--line);border-radius:14px;padding:14px 15px 13px;
+  position:relative;overflow:hidden;transition:border-color .2s,transform .2s;
+}
+.kpi:hover{border-color:rgba(255,255,255,.17);transform:translateY(-1px)}
+.kpi::before{
+  content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,var(--cyan),transparent);opacity:.55;
+}
+.kpi.hot::before{background:linear-gradient(180deg,var(--accent),transparent)}
+.kpi-label{font-size:11.5px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.kpi-value{font-size:23px;font-weight:700;margin-top:9px;letter-spacing:.2px;line-height:1.15}
+.kpi-value small{font-size:12px;font-weight:500;color:var(--muted);margin-left:3px}
+.kpi-sub{font-size:11px;color:var(--dim);margin-top:8px;line-height:1.5}
+.delta{font-size:11px;font-weight:600;padding:2px 6px;border-radius:5px}
+.delta.up{color:#8ff2cd;background:rgba(53,211,159,.1)}
+.delta.down{color:#ffa3ac;background:rgba(255,93,108,.1)}
+.kpi.featured{
+  background:linear-gradient(150deg,rgba(255,122,41,.15),rgba(10,17,27,.95) 58%);
+  border-color:rgba(255,122,41,.30);
+}
+.kpi.featured::before{background:linear-gradient(180deg,#ffb347,transparent);opacity:1}
+.ringrow{display:flex;align-items:center;gap:12px;margin-top:10px}
+.ring{
+  --p:0%;
+  width:76px;height:76px;flex:none;border-radius:50%;
+  background:conic-gradient(#ff7a29 0 var(--p),rgba(255,255,255,.075) var(--p) 100%);
+  display:grid;place-items:center;position:relative;
+}
+.ring::after{content:"";position:absolute;width:58px;height:58px;border-radius:50%;background:#0c1623}
+.ring b{position:relative;z-index:1;font-size:13px;font-weight:700;letter-spacing:0}
+.ringside{font-size:11px;color:var(--muted);line-height:1.7}
+.ringside b{color:#e6eef8;font-weight:600}
+
+/* ---------- progress bars ---------- */
+.pbars{display:flex;flex-direction:column;gap:13px;margin:14px 0 4px}
+.prow{display:grid;grid-template-columns:100px minmax(0,1fr) 56px;align-items:center;gap:12px}
+.pname{font-size:12.5px;line-height:1.35}
+.pname small{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
+.ptrack{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.065)}
+.pfill{
+  position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;
+  transition:width .8s cubic-bezier(.22,.8,.24,1);
+}
+.pfill.ok{background:linear-gradient(90deg,#1f8f75,#35d39f)}
+.pfill.warn{background:linear-gradient(90deg,#c08a1e,#ffc247)}
+.pfill.bad{background:linear-gradient(90deg,#b3353f,#ff5d6c)}
+.pmark{position:absolute;top:-6px;bottom:-6px;width:0;border-left:1px dashed rgba(255,255,255,.5)}
+.pval{text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.pval.ok{color:#6fe9bd}.pval.warn{color:#ffd57a}.pval.bad{color:#ff8f9a}
+.paxis{display:grid;grid-template-columns:100px minmax(0,1fr) 56px;gap:12px;margin-top:9px}
+.paxis .ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim)}
+.note{margin-top:14px;font-size:11px;color:var(--dim);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.note .dash{display:inline-block;width:20px;border-top:1px dashed rgba(255,255,255,.6)}
+.note b{color:#cddced;font-weight:600}
+
+/* ---------- rank list ---------- */
+.rank-list{display:flex;flex-direction:column}
+.ritem{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+.ritem:last-child{border-bottom:none}
+.rnum{width:16px;font-size:11px;color:var(--dim);text-align:center;font-variant-numeric:tabular-nums}
+.ravatar{width:31px;height:31px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#0a1320}
+.rmid{flex:1;min-width:0}
+.rname{font-size:12.5px;display:flex;align-items:center;gap:6px}
+.rbar{height:5px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}
+.rbar i{display:block;height:100%;border-radius:4px;width:0;transition:width .9s cubic-bezier(.22,.8,.24,1)}
+.rpct{width:52px;text-align:right;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- table ---------- */
+.tbl-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px}
+thead th{
+  font-size:11px;font-weight:600;color:var(--muted);text-align:right;padding:8px 10px;
+  border-bottom:1px solid var(--line);white-space:nowrap;background:rgba(255,255,255,.022);
+  letter-spacing:.3px;
+}
+thead th:first-child{text-align:left;border-top-left-radius:8px}
+thead th:last-child{border-top-right-radius:8px}
+tbody td{
+  padding:10px;text-align:right;border-bottom:1px solid var(--line-soft);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+tbody td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:rgba(46,197,255,.045)}
+.cellname{display:flex;align-items:center;gap:9px}
+.av{width:25px;height:25px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#0a1320}
+.ibar{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.ibar .track{width:70px;height:5px;border-radius:4px;background:rgba(255,255,255,.09);overflow:hidden}
+.ibar .fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#ff7a29,#ffc247)}
+.muted{color:var(--dim)}
+.strong{color:#fff;font-weight:600}
+
+/* ---------- chart ---------- */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{
+  position:absolute;left:0;top:0;pointer-events:none;z-index:9;
+  background:rgba(8,15,24,.97);border:1px solid rgba(255,255,255,.15);border-radius:10px;
+  padding:9px 11px;font-size:11.5px;line-height:1.75;color:#dbe7f5;
+  box-shadow:0 14px 34px rgba(0,0,0,.55);opacity:0;transition:opacity .12s;white-space:nowrap;
+  transform:translate(-50%,-118%);
+}
+.tip.on{opacity:1}
+.tip .tt{color:#fff;font-weight:600;margin-bottom:3px;font-size:11.5px}
+.tip .tr{display:flex;align-items:center;gap:7px}
+.tip .tr i{width:7px;height:7px;border-radius:2px;flex:none}
+.tip .tr b{margin-left:auto;padding-left:16px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:15px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:2px}
+.axis{font-size:10px;fill:#64798f;font-family:inherit}
+.ctxt{font-size:10.5px;fill:#8ea3bb;font-family:inherit}
+
+/* ---------- layout ---------- */
+.team-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+.sub-kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.footer{
+  margin-top:30px;padding:18px 20px;border-radius:14px;
+  border:1px dashed rgba(255,255,255,.12);background:rgba(255,255,255,.018);
+  font-size:11.5px;color:var(--dim);line-height:1.95;
+}
+.footer b{color:#a9bdd2;font-weight:600}
+.footer .fl{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
+@media (max-width:1300px){
+  .kpis.six,.kpis.nine{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpis.eight{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:1080px){
+  .team-grid,.two{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .kpis.six,.kpis.nine,.kpis.eight{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  h1{font-size:19px}
+  .sec-meta{margin-left:0;flex-basis:100%}
+  .prow{grid-template-columns:82px minmax(0,1fr) 50px}
+  .paxis{grid-template-columns:82px minmax(0,1fr) 50px}
+  .kpi-value{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <div class="logo">SZ</div>
+        <div>
+          <h1>深圳XX公司外贸业务团队数据看板</h1>
+          <div class="sub">国际站经营 · 团队业绩 · 子账号操作 · 直通车投放，一屏总览</div>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="chip">统计周期 <b>2026-12-01 ~ 12-05</b></span>
+        <span class="chip">数据截至 <b>2026-12-05</b></span>
+        <span class="chip dim">生成时间 2026-12-06 09:20</span>
+        <span class="tag info">模拟数据 · 演示</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 01 经营概览 -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="idx">01</span>
+      <div>
+        <h2>经营概览</h2>
+        <p>团队月度目标与本月累计成交 · 完成率对照时间进度</p>
+      </div>
+      <div class="sec-meta" id="ovMeta"></div>
+    </div>
+    <div class="grid kpis six" id="ovKpis"></div>
+  </section>
+
+  <!-- 02 业务员业绩 -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="idx">02</span>
+      <div>
+        <h2>业务员业绩完成情况</h2>
+        <p>月度业绩目标 / 本月完成 / 完成率 · 虚线为当月时间进度</p>
+      </div>
+      <div class="sec-meta" id="teamMeta"></div>
+    </div>
+    <div class="team-grid">
+      <div class="panel">
+        <div class="panel-h">
+          <h3>月度目标完成进度</h3>
+          <span class="hint">横轴 0–30% · 单位 USD</span>
+        </div>
+        <div class="pbars" id="teamBars"></div>
+        <div class="paxis"><span></span><div class="ticks"><i>0</i><i>10%</i><i>20%</i><i>30%</i></div><span></span></div>
+        <div class="note"><span class="dash"></span> 虚线 = 时间进度 <b id="tpNote">16.1%</b>（已过 5 / 31 天）</div>
+      </div>
+      <div class="panel">
+        <div class="panel-h">
+          <h3>完成率排行</h3>
+          <span class="hint">含达成状态</span>
+        </div>
+        <div class="rank-list" id="teamRank"></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <div class="panel-h">
+        <h3>业务员明细</h3>
+        <span class="hint">成交额单位 USD · 月末预测按当前节奏线性外推</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>业务员</th><th>组别</th><th>月度目标</th><th>本月完成</th><th>完成率</th>
+              <th>成交订单</th><th>客单价</th><th>月末预测</th><th>预测达成</th><th>环比</th><th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="teamTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 国际站整体 -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="idx">03</span>
+      <div>
+        <h2>国际站整体数据表现</h2>
+        <p>本月累计核心指标 · 近 30 日趋势（11/06–12/05）</p>
+      </div>
+      <div class="sec-meta" id="storeMeta"></div>
+    </div>
+    <div class="grid kpis nine" id="storeKpis" style="margin-bottom:14px"></div>
+    <div class="two">
+      <div class="panel">
+        <div class="panel-h">
+          <h3>曝光与点击趋势</h3>
+          <span class="hint" id="trendHint1"></span>
+        </div>
+        <div class="legend">
+          <span><i style="background:rgba(46,197,255,.85)"></i>曝光量</span>
+          <span><i style="background:#ffb347"></i>点击量</span>
+        </div>
+        <div class="chart" id="chartTrend1"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h">
+          <h3>询盘人数与成交额</h3>
+          <span class="hint" id="trendHint2"></span>
+        </div>
+        <div class="legend">
+          <span><i style="background:#8b7dff"></i>询盘人数</span>
+          <span><i style="background:#ff7a29"></i>成交额（USD）</span>
+        </div>
+        <div class="chart" id="chartTrend2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 子账号操作 -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="idx">04</span>
+      <div>
+        <h2>国际站子账号操作数据</h2>
+        <p>店铺 sznavi 下 6 个子账号 · 本月累计操作量与接待表现</p>
+      </div>
+      <div class="sec-meta" id="subMeta"></div>
+    </div>
+    <div class="grid kpis sub-kpis" id="subKpis" style="margin-bottom:14px"></div>
+    <div class="panel">
+      <div class="panel-h">
+        <h3>子账号明细</h3>
+        <span class="hint">活跃度 = 发布/优化/登录/接待综合评分（100 分制）</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>子账号</th><th>负责人</th><th>发布产品</th><th>优化修改</th><th>覆盖关键词</th>
+              <th>橱窗商品</th><th>旺铺访客</th><th>询盘接待</th><th>平均响应</th><th>活跃度</th>
+            </tr>
+          </thead>
+          <tbody id="subTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 直通车 -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="idx">05</span>
+      <div>
+        <h2>直通车（P4P）投放表现</h2>
+        <p>本月累计花费 / 流量获取 / 询盘转化 / 投产比</p>
+      </div>
+      <div class="sec-meta" id="p4pMeta"></div>
+    </div>
+    <div class="grid kpis eight" id="p4pKpis" style="margin-bottom:14px"></div>
+    <div class="two" style="margin-bottom:14px">
+      <div class="panel">
+        <div class="panel-h">
+          <h3>日花费与询盘</h3>
+          <span class="hint">12/01–12/05</span>
+        </div>
+        <div class="legend">
+          <span><i style="background:linear-gradient(180deg,#ff7a29,#ffb347)"></i>花费（USD）</span>
+          <span><i style="background:#2ec5ff"></i>询盘量</span>
+        </div>
+        <div class="chart" id="chartP4p"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h">
+          <h3>花费 Top 5 关键词</h3>
+          <span class="hint" id="kwHint"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table style="min-width:520px">
+            <thead>
+              <tr><th>关键词</th><th>花费</th><th>点击</th><th>点击率</th><th>询盘</th><th>CPC</th></tr>
+            </thead>
+            <tbody id="kwTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h">
+        <h3>推广计划明细</h3>
+        <span class="hint">ROI = 计划成交额 / 计划花费</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>推广计划</th><th>花费</th><th>曝光</th><th>点击</th><th>点击率</th>
+              <th>询盘</th><th>询盘成本</th><th>成交额</th><th>ROI</th>
+            </tr>
+          </thead>
+          <tbody id="campTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <div><b>指标口径：</b>成交额统一为 USD；完成率 = 本月完成 / 月度目标；时间进度 = 已过天数 / 当月天数（5/31）；客单价 = 成交额 / 成交订单；预测达成 = （本月完成 / 已过天数 × 当月天数）/ 月度目标；CPC = 花费 / 点击；询盘成本 = 花费 / 询盘量；ROI = 直通车成交额 / 直通车花费。</div>
+    <div style="margin-top:6px"><b>数据说明：</b>本页面为演示用模拟看板，全部数据由脚本虚构生成，仅用于展示版式与可视化效果，不代表任何真实店铺的经营结果。</div>
+    <div class="fl">
+      <span>深圳XX公司 · 外贸业务团队</span>
+      <span>数据来源：国际站数据参谋 / 直通车（模拟）</span>
+    </div>
+  </div>
+
+</div>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     一、基础配置与模拟数据（全部为虚构数据）
+     ============================================================ */
+  var CFG = {
+    company: '深圳XX公司',
+    monthLabel: '2026年12月',
+    periodStart: '2026-12-01',
+    periodEnd: '2026-12-05',
+    days: 5,
+    monthDays: 31,
+    generated: '2026-12-06 09:20'
+  };
+
+  var PALETTE = ['#ffb347', '#2ec5ff', '#8b7dff', '#35d39f', '#ff8fa3', '#7fd4c1'];
+
+  /* 业务员：目标 / 本月完成 / 订单数 / 环比 */
+  var TEAM = [
+    { name: '陈嘉怡', group: '一组', acc: 'sznavi_01', target: 150000, done: 34200, orders: 9, mom: 18.4 },
+    { name: '林志远', group: '一组', acc: 'sznavi_02', target: 120000, done: 18600, orders: 5, mom: -4.2 },
+    { name: '苏敏',   group: '二组', acc: 'sznavi_03', target: 100000, done: 21400, orders: 6, mom: 12.6 },
+    { name: '黄伟杰', group: '二组', acc: 'sznavi_04', target: 90000,  done: 12300, orders: 4, mom: -11.8 },
+    { name: '周若彤', group: '三组', acc: 'sznavi_05', target: 80000,  done: 15900, orders: 4, mom: 6.9 },
+    { name: '郑浩',   group: '三组', acc: 'sznavi_06', target: 60000,  done: 10000, orders: 3, mom: 3.1 }
+  ];
+
+  /* 子账号操作数据 */
+  var SUBS = [
+    { acc: 'sznavi_01', name: '陈嘉怡', pub: 12, opt: 46, kw: 1280, win: 18, visits: 862, recv: 32, resp: 42,  act: 92 },
+    { acc: 'sznavi_02', name: '林志远', pub: 8,  opt: 31, kw: 960,  win: 12, visits: 640, recv: 24, resp: 78,  act: 81 },
+    { acc: 'sznavi_03', name: '苏敏',   pub: 14, opt: 38, kw: 1105, win: 15, visits: 715, recv: 26, resp: 55,  act: 88 },
+    { acc: 'sznavi_04', name: '黄伟杰', pub: 5,  opt: 22, kw: 742,  win: 9,  visits: 488, recv: 17, resp: 126, act: 68 },
+    { acc: 'sznavi_05', name: '周若彤', pub: 9,  opt: 29, kw: 880,  win: 11, visits: 534, recv: 21, resp: 64,  act: 79 },
+    { acc: 'sznavi_06', name: '郑浩',   pub: 4,  opt: 15, kw: 610,  win: 6,  visits: 372, recv: 12, resp: 153, act: 61 }
+  ];
+
+  /* 直通车 */
+  var P4P = {
+    cost: 1486.20, imps: 86400, clicks: 1940, inquiries: 38, amount: 32600, budget: 2000,
+    daily: [
+      { d: '12/01', cost: 268.40, inq: 6 },
+      { d: '12/02', cost: 302.60, inq: 8 },
+      { d: '12/03', cost: 311.20, inq: 9 },
+      { d: '12/04', cost: 289.50, inq: 7 },
+      { d: '12/05', cost: 314.50, inq: 8 }
+    ]
+  };
+
+  var CAMPAIGNS = [
+    { name: '智能推广 · 热销品',   cost: 486.30, imps: 31200, clicks: 702, inq: 16, amount: 14800 },
+    { name: '关键词推广 · 磁吸充电', cost: 402.80, imps: 24600, clicks: 514, inq: 11, amount: 9600 },
+    { name: '定向推广 · 老客拉新',  cost: 268.40, imps: 15800, clicks: 341, inq: 6,  amount: 5200 },
+    { name: '全站推广 · 新品测款',  cost: 198.20, imps: 10600, clicks: 268, inq: 4,  amount: 2400 },
+    { name: '爆品助推 · 移动电源',  cost: 130.50, imps: 4200,  clicks: 115, inq: 1,  amount: 600 }
+  ];
+
+  var KEYWORDS = [
+    { kw: 'magnetic power bank',  cost: 286.40, clicks: 372, ctr: 2.61, inq: 9 },
+    { kw: 'wireless charger',     cost: 214.60, clicks: 296, ctr: 2.38, inq: 7 },
+    { kw: 'power bank 10000mah',  cost: 168.90, clicks: 231, ctr: 2.12, inq: 5 },
+    { kw: '磁吸充电宝',            cost: 142.30, clicks: 198, ctr: 2.45, inq: 4 },
+    { kw: 'gan charger 65w',      cost: 96.80,  clicks: 132, ctr: 1.98, inq: 3 }
+  ];
+
+  /* 近 30 日：前 25 天用固定种子生成，后 5 天（12/01-12/05）为当月真实口径 */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var LAST5 = [
+    { imps: 41200, clicks: 1230, visitors: 690, inquiries: 15, inquiryPpl: 12, tm: 32, orders: 5, amount: 18600 },
+    { imps: 43800, clicks: 1310, visitors: 735, inquiries: 17, inquiryPpl: 14, tm: 36, orders: 6, amount: 21400 },
+    { imps: 44900, clicks: 1355, visitors: 760, inquiries: 18, inquiryPpl: 15, tm: 38, orders: 7, amount: 24800 },
+    { imps: 42100, clicks: 1268, visitors: 712, inquiries: 16, inquiryPpl: 13, tm: 34, orders: 6, amount: 22100 },
+    { imps: 45600, clicks: 1387, visitors: 778, inquiries: 19, inquiryPpl: 15, tm: 41, orders: 7, amount: 25500 }
+  ];
+
+  function buildDaily() {
+    var out = [], rnd = mulberry32(20261205), start = new Date(2026, 10, 6);
+    for (var i = 0; i < 25; i++) {
+      var d = new Date(start.getTime());
+      d.setDate(start.getDate() + i);
+      var dow = d.getDay();
+      var wk = (dow === 0 || dow === 6) ? 0.88 : 1.02;
+      var imps = Math.round(37200 * (1 + i * 0.0045) * wk * (0.93 + rnd() * 0.15));
+      var clicks = Math.round(imps * (0.0275 + rnd() * 0.006));
+      var visitors = Math.round(clicks * (0.55 + rnd() * 0.06));
+      var inquiryPpl = Math.max(6, Math.round(visitors * (0.017 + rnd() * 0.006)));
+      var inquiries = inquiryPpl + Math.round(rnd() * 4);
+      var tm = Math.round(inquiryPpl * (2.3 + rnd() * 0.7));
+      var orders = Math.max(2, Math.round(visitors * (0.0072 + rnd() * 0.003)));
+      var amount = Math.round(orders * (2900 + rnd() * 1800) / 100) * 100;
+      out.push({
+        date: (d.getMonth() + 1) + '/' + (d.getDate() < 10 ? '0' + d.getDate() : d.getDate()),
+        imps: imps, clicks: clicks, visitors: visitors,
+        inquiries: inquiries, inquiryPpl: inquiryPpl, tm: tm, orders: orders, amount: amount
+      });
+    }
+    for (var j = 0; j < LAST5.length; j++) {
+      var o = LAST5[j], dd = new Date(2026, 11, 1 + j);
+      out.push({
+        date: (dd.getMonth() + 1) + '/' + (dd.getDate() < 10 ? '0' + dd.getDate() : dd.getDate()),
+        imps: o.imps, clicks: o.clicks, visitors: o.visitors,
+        inquiries: o.inquiries, inquiryPpl: o.inquiryPpl, tm: o.tm, orders: o.orders, amount: o.amount
+      });
+    }
+    return out;
+  }
+
+  var DAILY = buildDaily();
+  var MONTH = DAILY.slice(-CFG.days);
+
+  /* ============================================================
+     二、工具函数
+     ============================================================ */
+  function q(sel) { return document.querySelector(sel); }
+  function sum(arr, key) { return arr.reduce(function (a, b) { return a + b[key]; }, 0); }
+  function nf(n) { return Math.round(n).toLocaleString('en-US'); }
+  function usd(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+  function usd2(n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function pct1(n) { return n.toFixed(1) + '%'; }
+  function pct2(n) { return n.toFixed(2) + '%'; }
+  function compact(n) {
+    if (n >= 10000) {
+      var v = n / 10000;
+      return (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)) + '万';
+    }
+    return nf(n);
+  }
+  function el(tag, attrs) {
+    var n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    if (attrs) {
+      for (var k in attrs) { if (attrs.hasOwnProperty(k)) n.setAttribute(k, attrs[k]); }
+    }
+    return n;
+  }
+  function txt(x, y, str, cls, anchor) {
+    var t = el('text', { x: x, y: y, 'text-anchor': anchor || 'start', 'class': cls || 'ctxt' });
+    t.textContent = str;
+    return t;
+  }
+  function niceMax(v) {
+    if (!v || v <= 0) return 1;
+    v = v * 1.06;
+    var exp = Math.floor(Math.log10(v));
+    var base = Math.pow(10, exp);
+    var f = v / base;
+    var m;
+    if (f <= 1) m = 1; else if (f <= 1.5) m = 1.5; else if (f <= 2) m = 2;
+    else if (f <= 2.5) m = 2.5; else if (f <= 3) m = 3; else if (f <= 4) m = 4;
+    else if (f <= 5) m = 5; else if (f <= 6) m = 6; else if (f <= 8) m = 8; else m = 10;
+    return m * base;
+  }
+
+  var FMT = {
+    int: function (v) { return nf(v); },
+    usd: function (v) { return usd(v); },
+    usd2: function (v) { return usd2(v); },
+    pct1: function (v) { return pct1(v); },
+    pct2: function (v) { return pct2(v); },
+    dec1: function (v) { return v.toFixed(1); },
+    dec2: function (v) { return v.toFixed(2); },
+    sec: function (v) { return Math.round(v) + 's'; }
+  };
+
+  function animateNumbers(root) {
+    var nodes = (root || document).querySelectorAll('[data-count]');
+    Array.prototype.forEach.call(nodes, function (node) {
+      var target = parseFloat(node.getAttribute('data-count'));
+      var f = FMT[node.getAttribute('data-fmt') || 'int'];
+      var dur = 650, t0 = performance.now();
+      function step(t) {
+        var p = Math.min(1, (t - t0) / dur);
+        var e = 1 - Math.pow(1 - p, 3);
+        node.textContent = f(target * e);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  /* ============================================================
+     三、汇总计算
+     ============================================================ */
+  var TIME_PCT = CFG.days / CFG.monthDays * 100;
+  var TEAM_TARGET = sum(TEAM, 'target');
+  var TEAM_DONE = sum(TEAM, 'done');
+  var TEAM_ORDERS = sum(TEAM, 'orders');
+  var TEAM_RATE = TEAM_DONE / TEAM_TARGET * 100;
+  var TEAM_FORECAST = TEAM_DONE / CFG.days * CFG.monthDays;
+
+  var STORE = {
+    imps: sum(MONTH, 'imps'), clicks: sum(MONTH, 'clicks'), visitors: sum(MONTH, 'visitors'),
+    inquiries: sum(MONTH, 'inquiries'), inquiryPpl: sum(MONTH, 'inquiryPpl'), tm: sum(MONTH, 'tm'),
+    orders: sum(MONTH, 'orders'), amount: sum(MONTH, 'amount')
+  };
+  STORE.ctr = STORE.clicks / STORE.imps * 100;
+  STORE.avgPrice = STORE.amount / STORE.orders;
+
+  var SUB_TOTAL = {
+    pub: sum(SUBS, 'pub'), opt: sum(SUBS, 'opt'), kw: sum(SUBS, 'kw'),
+    win: sum(SUBS, 'win'), visits: sum(SUBS, 'visits'), recv: sum(SUBS, 'recv')
+  };
+  var SUB_RESP = SUBS.reduce(function (a, b) { return a + b.resp; }, 0) / SUBS.length;
+  var SUB_ACT = SUBS.reduce(function (a, b) { return a + b.act; }, 0) / SUBS.length;
+
+  var P4P_CTR = P4P.clicks / P4P.imps * 100;
+  var P4P_CPC = P4P.cost / P4P.clicks;
+  var P4P_CPL = P4P.cost / P4P.inquiries;
+  var P4P_ROI = P4P.amount / P4P.cost;
+  var P4P_USED = P4P.cost / P4P.budget * 100;
+
+  function statusOf(rate) {
+    var r = rate / TIME_PCT;
+    if (r >= 1.03) return { key: 'ok', label: '领先' };
+    if (r >= 0.95) return { key: 'warn', label: '持平' };
+    return { key: 'bad', label: '滞后' };
+  }
+  function initial(name) { return name.slice(0, 1); }
+  function pctClass(v) {
+    if (v >= TIME_PCT * 1.03) return 'ok';
+    if (v >= TIME_PCT * 0.95) return 'warn';
+    return 'bad';
+  }
+
+  /* ============================================================
+     四、渲染：概览 KPI
+     ============================================================ */
+  function renderOverview() {
+    var leadCount = 0, flatCount = 0, lagCount = 0;
+    TEAM.forEach(function (p) {
+      var st = statusOf(p.done / p.target * 100);
+      if (st.key === 'ok') leadCount++; else if (st.key === 'warn') flatCount++; else lagCount++;
+    });
+    q('#ovMeta').innerHTML = '时间进度 <b>' + pct1(TIME_PCT) + '</b> · 剩余 <b>' + (CFG.monthDays - CFG.days) + '</b> 天 · 已过 <b>' + CFG.days + '</b> 天';
+    q('#teamMeta').innerHTML = '<b>' + leadCount + '</b> 人领先 · <b>' + flatCount + '</b> 人持平 · <b>' + lagCount + '</b> 人滞后';
+
+    var ringCls = TEAM_RATE >= TIME_PCT ? 'ok' : 'warn';
+    var diff = TEAM_RATE - TIME_PCT;
+    var html = [
+      '<div class="kpi">',
+        '<div class="kpi-label"><span>团队月度目标</span></div>',
+        '<div class="kpi-value" data-count="' + TEAM_TARGET + '" data-fmt="usd">' + usd(TEAM_TARGET) + '</div>',
+        '<div class="kpi-sub">' + TEAM.length + ' 名业务员 · 月均 ' + usd(TEAM_TARGET / TEAM.length) + '</div>',
+      '</div>',
+
+      '<div class="kpi">',
+        '<div class="kpi-label"><span>本月累计成交</span><span class="delta up">↑ 19.6%</span></div>',
+        '<div class="kpi-value" data-count="' + TEAM_DONE + '" data-fmt="usd">' + usd(TEAM_DONE) + '</div>',
+        '<div class="kpi-sub">同比 +21.3% · 环比 +9.4%</div>',
+      '</div>',
+
+      '<div class="kpi featured">',
+        '<div class="kpi-label"><span>团队目标完成率</span><span class="tag ' + ringCls + '">' + (diff >= 0 ? '节奏领先' : '节奏偏慢') + '</span></div>',
+        '<div class="ringrow">',
+          '<div class="ring" style="--p:' + TEAM_RATE.toFixed(2) + '%"><b>' + pct1(TEAM_RATE) + '</b></div>',
+          '<div class="ringside">已完成 <b>' + usd(TEAM_DONE) + '</b><br>时间进度 <b>' + pct1(TIME_PCT) + '</b><br>' +
+            (diff >= 0 ? '领先 <b>' + diff.toFixed(1) + 'pt</b>' : '落后 <b>' + Math.abs(diff).toFixed(1) + 'pt</b>') + '</div>',
+        '</div>',
+      '</div>',
+
+      '<div class="kpi">',
+        '<div class="kpi-label"><span>成交订单</span><span class="delta up">↑ 6.9%</span></div>',
+        '<div class="kpi-value" data-count="' + TEAM_ORDERS + '" data-fmt="int">' + TEAM_ORDERS + '<small>单</small></div>',
+        '<div class="kpi-sub">客单价 ' + usd(STORE.avgPrice) + ' · 日均 6.2 单</div>',
+      '</div>',
+
+      '<div class="kpi">',
+        '<div class="kpi-label"><span>询盘量</span><span class="delta up">↑ 12.3%</span></div>',
+        '<div class="kpi-value" data-count="' + STORE.inquiries + '" data-fmt="int">' + nf(STORE.inquiries) + '<small>条</small></div>',
+        '<div class="kpi-sub">询盘人数 ' + STORE.inquiryPpl + ' · TM 咨询 ' + STORE.tm + '</div>',
+      '</div>',
+
+      '<div class="kpi hot">',
+        '<div class="kpi-label"><span>直通车花费</span></div>',
+        '<div class="kpi-value" data-count="' + P4P.cost + '" data-fmt="usd2">' + usd2(P4P.cost) + '</div>',
+        '<div class="kpi-sub">询盘成本 ' + usd2(P4P_CPL) + ' · ROI ' + P4P_ROI.toFixed(1) + '</div>',
+      '</div>'
+    ].join('');
+    q('#ovKpis').innerHTML = html;
+  }
+
+  /* ============================================================
+     五、渲染：业务员业绩
+     ============================================================ */
+  var BAR_MAX = 30;
+
+  function renderTeam() {
+    q('#tpNote').textContent = pct1(TIME_PCT);
+    var markLeft = Math.min(TIME_PCT / BAR_MAX * 100, 100);
+
+    var bars = TEAM.map(function (p) {
+      var rate = p.done / p.target * 100;
+      var cls = pctClass(rate);
+      var w = Math.min(rate / BAR_MAX * 100, 100);
+      return [
+        '<div class="prow">',
+          '<div class="pname">' + p.name + '<small>' + p.group + ' · 目标 ' + usd(p.target) + '</small></div>',
+          '<div class="ptrack">',
+            '<div class="pfill ' + cls + '" data-w="' + w.toFixed(2) + '"></div>',
+            '<div class="pmark" style="left:' + markLeft.toFixed(2) + '%"></div>',
+          '</div>',
+          '<div class="pval ' + cls + '">' + pct1(rate) + '</div>',
+        '</div>'
+      ].join('');
+    }).join('');
+    q('#teamBars').innerHTML = bars;
+
+    var sorted = TEAM.slice().sort(function (a, b) { return b.done / b.target - a.done / a.target; });
+    q('#teamRank').innerHTML = sorted.map(function (p, i) {
+      var rate = p.done / p.target * 100;
+      var cls = pctClass(rate);
+      var st = statusOf(rate);
+      var color = PALETTE[i % PALETTE.length];
+      var grad = cls === 'ok' ? 'linear-gradient(90deg,#1f8f75,#35d39f)'
+        : (cls === 'warn' ? 'linear-gradient(90deg,#c08a1e,#ffc247)' : 'linear-gradient(90deg,#b3353f,#ff5d6c)');
+      return [
+        '<div class="ritem">',
+          '<span class="rnum">' + (i + 1) + '</span>',
+          '<span class="ravatar" style="background:' + color + '">' + initial(p.name) + '</span>',
+          '<div class="rmid">',
+            '<div class="rname">' + p.name + ' <span class="tag ' + st.key + '">' + st.label + '</span></div>',
+            '<div class="rbar"><i style="background:' + grad + '" data-w="' + Math.min(rate / BAR_MAX * 100, 100).toFixed(2) + '"></i></div>',
+          '</div>',
+          '<div class="rpct">' + pct1(rate) + '</div>',
+        '</div>'
+      ].join('');
+    }).join('');
+
+    q('#teamTbody').innerHTML = TEAM.map(function (p, i) {
+      var rate = p.done / p.target * 100;
+      var st = statusOf(rate);
+      var forecast = p.done / CFG.days * CFG.monthDays;
+      var forecastRate = forecast / p.target * 100;
+      var momCls = p.mom >= 0 ? 'delta up' : 'delta down';
+      var color = PALETTE[i % PALETTE.length];
+      return [
+        '<tr>',
+          '<td><div class="cellname"><span class="av" style="background:' + color + '">' + initial(p.name) + '</span>' + p.name + '</div></td>',
+          '<td class="muted">' + p.group + '</td>',
+          '<td>' + usd(p.target) + '</td>',
+          '<td class="strong">' + usd(p.done) + '</td>',
+          '<td><span class="pval ' + pctClass(rate) + '" style="font-size:12.5px">' + pct1(rate) + '</span></td>',
+          '<td>' + p.orders + '</td>',
+          '<td>' + usd(p.done / p.orders) + '</td>',
+          '<td class="muted">' + usd(forecast) + '</td>',
+          '<td class="' + (forecastRate >= 100 ? 'strong' : 'muted') + '">' + pct1(forecastRate) + '</td>',
+          '<td><span class="' + momCls + '">' + (p.mom >= 0 ? '+' : '') + p.mom.toFixed(1) + '%</span></td>',
+          '<td><span class="tag ' + st.key + '">' + st.label + '</span></td>',
+        '</tr>'
+      ].join('');
+    }).join('');
+  }
+
+  /* ============================================================
+     六、渲染：国际站整体
+     ============================================================ */
+  function renderStore() {
+    var d30 = {
+      imps: sum(DAILY, 'imps'), clicks: sum(DAILY, 'clicks'),
+      inquiries: sum(DAILY, 'inquiries'), amount: sum(DAILY, 'amount')
+    };
+    q('#storeMeta').innerHTML = '本月累计 <b>' + (CFG.days) + '</b> 天 · 近30日曝光 <b>' + compact(d30.imps) + '</b> · 近30日成交 <b>' + usd(d30.amount) + '</b>';
+    q('#trendHint1').textContent = '近30日曝光 ' + compact(d30.imps) + ' · 点击 ' + compact(d30.clicks);
+    q('#trendHint2').textContent = '近30日询盘 ' + nf(d30.inquiries) + ' 条 · 成交 ' + usd(d30.amount);
+
+    var cards = [
+      { label: '曝光量', v: STORE.imps, fmt: 'int', d: '+14.2%', up: true, sub: '日均 ' + nf(STORE.imps / CFG.days) },
+      { label: '点击量', v: STORE.clicks, fmt: 'int', d: '+9.8%', up: true, sub: '日均 ' + nf(STORE.clicks / CFG.days) },
+      { label: '访客数', v: STORE.visitors, fmt: 'int', d: '+11.5%', up: true, sub: '人均点击 1.8 次' },
+      { label: '点击率', v: STORE.ctr, fmt: 'pct2', d: '+0.12pt', up: true, sub: '曝光→点击' },
+      { label: '询盘量', v: STORE.inquiries, fmt: 'int', d: '+12.3%', up: true, sub: '询盘人数 ' + STORE.inquiryPpl },
+      { label: '询盘人数', v: STORE.inquiryPpl, fmt: 'int', d: '+9.5%', up: true, sub: '访客→询盘 1.9%' },
+      { label: 'TM 咨询', v: STORE.tm, fmt: 'int', d: '+16.8%', up: true, sub: '人均 2.6 次' },
+      { label: '成交订单', v: STORE.orders, fmt: 'int', d: '+6.9%', up: true, sub: '客单价 ' + usd(STORE.avgPrice) },
+      { label: '成交额', v: STORE.amount, fmt: 'usd', d: '+19.6%', up: true, sub: 'USD · 日均 ' + usd(STORE.amount / CFG.days) }
+    ];
+    q('#storeKpis').innerHTML = cards.map(function (c) {
+      return [
+        '<div class="kpi">',
+          '<div class="kpi-label"><span>' + c.label + '</span><span class="delta ' + (c.up ? 'up' : 'down') + '">' + c.d + '</span></div>',
+          '<div class="kpi-value" data-count="' + c.v + '" data-fmt="' + c.fmt + '">' + FMT[c.fmt](c.v) + '</div>',
+          '<div class="kpi-sub">' + c.sub + '</div>',
+        '</div>'
+      ].join('');
+    }).join('');
+  }
+
+  /* ============================================================
+     七、渲染：子账号
+     ============================================================ */
+  function renderSubs() {
+    q('#subMeta').innerHTML = '活跃度均值 <b>' + SUB_ACT.toFixed(1) + '</b> 分 · 平均响应 <b>' + Math.round(SUB_RESP) + 's</b>';
+    var cards = [
+      { label: '发布产品', v: SUB_TOTAL.pub, fmt: 'int', sub: '日均 ' + (SUB_TOTAL.pub / CFG.days).toFixed(1) + ' 个' },
+      { label: '优化修改', v: SUB_TOTAL.opt, fmt: 'int', sub: '日均 ' + (SUB_TOTAL.opt / CFG.days).toFixed(1) + ' 次' },
+      { label: '覆盖关键词', v: SUB_TOTAL.kw, fmt: 'int', sub: '人均 ' + nf(SUB_TOTAL.kw / SUBS.length) + ' 个' },
+      { label: '平均响应时长', v: SUB_RESP, fmt: 'sec', sub: '最快 42s · 最慢 153s' }
+    ];
+    q('#subKpis').innerHTML = cards.map(function (c) {
+      return [
+        '<div class="kpi">',
+          '<div class="kpi-label"><span>' + c.label + '</span></div>',
+          '<div class="kpi-value" data-count="' + c.v + '" data-fmt="' + c.fmt + '">' + FMT[c.fmt](c.v) + '</div>',
+          '<div class="kpi-sub">' + c.sub + '</div>',
+        '</div>'
+      ].join('');
+    }).join('');
+
+    q('#subTbody').innerHTML = SUBS.map(function (s, i) {
+      var color = PALETTE[i % PALETTE.length];
+      var respCls = s.resp <= 60 ? 'ok' : (s.resp <= 120 ? 'warn' : 'bad');
+      var actColor = s.act >= 85 ? 'linear-gradient(90deg,#1f8f75,#35d39f)'
+        : (s.act >= 75 ? 'linear-gradient(90deg,#c08a1e,#ffc247)' : 'linear-gradient(90deg,#b3353f,#ff5d6c)');
+      return [
+        '<tr>',
+          '<td><div class="cellname"><span class="av" style="background:' + color + '">' + initial(s.name) + '</span><span style="font-family:ui-monospace,Consolas,monospace;font-size:12px">' + s.acc + '</span></div></td>',
+          '<td class="muted">' + s.name + '</td>',
+          '<td>' + s.pub + '</td>',
+          '<td>' + s.opt + '</td>',
+          '<td>' + nf(s.kw) + '</td>',
+          '<td>' + s.win + '</td>',
+          '<td>' + nf(s.visits) + '</td>',
+          '<td>' + s.recv + '</td>',
+          '<td><span class="tag ' + respCls + '">' + s.resp + 's</span></td>',
+          '<td><div class="ibar"><span class="track"><span class="fill" style="display:block;width:' + s.act + '%;background:' + actColor + '"></span></span><b>' + s.act + '</b></div></td>',
+        '</tr>'
+      ].join('');
+    }).join('');
+  }
+
+  /* ============================================================
+     八、渲染：直通车
+     ============================================================ */
+  function renderP4P() {
+    q('#p4pMeta').innerHTML = '日预算 <b>' + usd(400) + '</b> · 5 日消耗率 <b>' + pct1(P4P_USED) + '</b> · ROI <b>' + P4P_ROI.toFixed(1) + '</b>';
+
+    var cards = [
+      { label: '总花费', v: P4P.cost, fmt: 'usd2', sub: '预算 ' + usd(P4P.budget) + ' · 已用 ' + pct1(P4P_USED) },
+      { label: '曝光量', v: P4P.imps, fmt: 'int', sub: '日均 ' + nf(P4P.imps / CFG.days) },
+      { label: '点击量', v: P4P.clicks, fmt: 'int', sub: '日均 ' + nf(P4P.clicks / CFG.days) },
+      { label: '点击率', v: P4P_CTR, fmt: 'pct2', sub: '较上月 +0.18pt' },
+      { label: '平均点击成本', v: P4P_CPC, fmt: 'usd2', sub: '较上月 -$0.04' },
+      { label: '询盘量', v: P4P.inquiries, fmt: 'int', sub: '日均 7.6 条' },
+      { label: '询盘成本', v: P4P_CPL, fmt: 'usd2', sub: '较上月 -12.4%' },
+      { label: 'ROI', v: P4P_ROI, fmt: 'dec1', sub: '直通车成交 ' + usd(P4P.amount) }
+    ];
+    q('#p4pKpis').innerHTML = cards.map(function (c) {
+      return [
+        '<div class="kpi">',
+          '<div class="kpi-label"><span>' + c.label + '</span></div>',
+          '<div class="kpi-value" data-count="' + c.v + '" data-fmt="' + c.fmt + '">' + FMT[c.fmt](c.v) + '</div>',
+          '<div class="kpi-sub">' + c.sub + '</div>',
+        '</div>'
+      ].join('');
+    }).join('');
+
+    var kwCost = sum(KEYWORDS, 'cost');
+    q('#kwHint').textContent = '合计 ' + usd2(kwCost) + ' · 占直通车 ' + pct1(kwCost / P4P.cost * 100);
+    q('#kwTbody').innerHTML = KEYWORDS.map(function (k) {
+      return [
+        '<tr>',
+          '<td>' + k.kw + '</td>',
+          '<td class="strong">' + usd2(k.cost) + '</td>',
+          '<td>' + nf(k.clicks) + '</td>',
+          '<td>' + pct2(k.ctr) + '</td>',
+          '<td>' + k.inq + '</td>',
+          '<td class="muted">' + usd2(k.cost / k.clicks) + '</td>',
+        '</tr>'
+      ].join('');
+    }).join('');
+
+    q('#campTbody').innerHTML = CAMPAIGNS.map(function (c) {
+      var ctr = c.clicks / c.imps * 100;
+      var cpl = c.cost / c.inq;
+      var roi = c.amount / c.cost;
+      var roiCls = roi >= 20 ? 'ok' : (roi >= 10 ? 'warn' : 'bad');
+      return [
+        '<tr>',
+          '<td>' + c.name + '</td>',
+          '<td class="strong">' + usd2(c.cost) + '</td>',
+          '<td>' + nf(c.imps) + '</td>',
+          '<td>' + nf(c.clicks) + '</td>',
+          '<td>' + pct2(ctr) + '</td>',
+          '<td>' + c.inq + '</td>',
+          '<td>' + usd2(cpl) + '</td>',
+          '<td>' + usd(c.amount) + '</td>',
+          '<td><span class="tag ' + roiCls + '">' + roi.toFixed(1) + '</span></td>',
+        '</tr>'
+      ].join('');
+    }).join('');
+  }
+  /* ============================================================
+     九、通用图表（原生 SVG，双轴：面积 / 折线 / 柱状）
+     ============================================================ */
+  var CHART_SEQ = 0;
+
+  function drawCombo(host, cfg) {
+    if (!host) return;
+    host.innerHTML = '';
+    var W = Math.max(320, host.clientWidth || 640);
+    var H = cfg.height || 250;
+    var pad = { l: 52, r: 54, t: 16, b: 26 };
+    var iw = W - pad.l - pad.r;
+    var ih = H - pad.t - pad.b;
+    var labels = cfg.labels;
+    var n = labels.length;
+    var step = iw / n;
+    var uid = 'cg' + (++CHART_SEQ);
+
+    var leftS = cfg.series.filter(function (s) { return s.axis !== 'right'; });
+    var rightS = cfg.series.filter(function (s) { return s.axis === 'right'; });
+    function maxOf(list) {
+      var m = 0;
+      list.forEach(function (s) {
+        s.values.forEach(function (v) { if (v > m) m = v; });
+      });
+      return m;
+    }
+    function scaleMax(v) {
+      if (!v || v <= 0) return 1;
+      if (v <= 100) return Math.ceil(v * 1.06 / 4) * 4;
+      return niceMax(v);
+    }
+    var maxL = scaleMax(maxOf(leftS));
+    var maxR = rightS.length ? scaleMax(maxOf(rightS)) : 1;
+    var yL = function (v) { return pad.t + ih - (v / maxL) * ih; };
+    var yR = function (v) { return pad.t + ih - (v / maxR) * ih; };
+    function cx(i) { return pad.l + step * (i + 0.5); }
+
+    var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H });
+    var defs = el('defs');
+    svg.appendChild(defs);
+
+    /* 网格与坐标轴 */
+    var ticks = 4;
+    for (var t = 0; t <= ticks; t++) {
+      var gy = pad.t + ih / ticks * t;
+      svg.appendChild(el('line', {
+        x1: pad.l, y1: gy, x2: pad.l + iw, y2: gy,
+        stroke: t === ticks ? 'rgba(255,255,255,.13)' : 'rgba(255,255,255,.055)',
+        'stroke-width': 1
+      }));
+      svg.appendChild(txt(pad.l - 10, gy + 3.5, cfg.fmtLeft(maxL * (1 - t / ticks)), 'axis', 'end'));
+      if (rightS.length) {
+        svg.appendChild(txt(pad.l + iw + 10, gy + 3.5, cfg.fmtRight(maxR * (1 - t / ticks)), 'axis', 'start'));
+      }
+    }
+
+    /* X 轴标签 */
+    var every = Math.ceil(n / 8);
+    for (var i = 0; i < n; i++) {
+      if ((n - 1 - i) % every === 0) {
+        svg.appendChild(txt(cx(i), H - 8, labels[i], 'axis', 'middle'));
+      }
+    }
+
+    /* 渐变色定义 */
+    cfg.series.forEach(function (s, k) {
+      if (s.type === 'area') {
+        var g = el('linearGradient', { id: uid + '-' + k, x1: 0, y1: 0, x2: 0, y2: 1 });
+        g.appendChild(el('stop', { offset: '0%', 'stop-color': s.color, 'stop-opacity': .40 }));
+        g.appendChild(el('stop', { offset: '100%', 'stop-color': s.color, 'stop-opacity': 0 }));
+        defs.appendChild(g);
+        s._grad = 'url(#' + uid + '-' + k + ')';
+      }
+    });
+
+    /* 图形 */
+    cfg.series.forEach(function (s) {
+      var y = s.axis === 'right' ? yR : yL;
+      if (s.type === 'bar') {
+        var bw = Math.min(step * 0.44, 26);
+        s.values.forEach(function (v, k) {
+          if (v <= 0) return;
+          var top = y(v);
+          var rect = el('rect', {
+            x: cx(k) - bw / 2, y: top, width: bw, height: Math.max(1, pad.t + ih - top),
+            rx: 3, fill: s.color, opacity: .85
+          });
+          svg.appendChild(rect);
+        });
+      } else if (s.type === 'area') {
+        var d = '';
+        s.values.forEach(function (v, k) {
+          d += (k === 0 ? 'M' : 'L') + cx(k).toFixed(2) + ',' + y(v).toFixed(2) + ' ';
+        });
+        var areaD = d + 'L' + cx(n - 1).toFixed(2) + ',' + (pad.t + ih) + ' L' + cx(0).toFixed(2) + ',' + (pad.t + ih) + ' Z';
+        svg.appendChild(el('path', { d: areaD, fill: s._grad, stroke: 'none' }));
+        svg.appendChild(el('path', {
+          d: d, fill: 'none', stroke: s.color, 'stroke-width': 2,
+          'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+        }));
+      } else {
+        var dl = '';
+        s.values.forEach(function (v, k) {
+          dl += (k === 0 ? 'M' : 'L') + cx(k).toFixed(2) + ',' + y(v).toFixed(2) + ' ';
+        });
+        svg.appendChild(el('path', {
+          d: dl, fill: 'none', stroke: s.color, 'stroke-width': 2,
+          'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+        }));
+      }
+    });
+
+    /* 悬浮交互 */
+    var hg = el('g', { opacity: 0 });
+    var vline = el('line', {
+      y1: pad.t, y2: pad.t + ih, stroke: 'rgba(255,255,255,.28)',
+      'stroke-width': 1, 'stroke-dasharray': '3 3'
+    });
+    hg.appendChild(vline);
+    var dots = cfg.series.map(function (s) {
+      var c = el('circle', { r: 3.6, fill: s.color, stroke: '#0a121d', 'stroke-width': 1.5 });
+      hg.appendChild(c);
+      return c;
+    });
+    svg.appendChild(hg);
+
+    var overlay = el('rect', {
+      x: pad.l, y: pad.t, width: iw, height: ih, fill: 'transparent'
+    });
+    svg.appendChild(overlay);
+    host.appendChild(svg);
+
+    var tip = document.createElement('div');
+    tip.className = 'tip';
+    host.appendChild(tip);
+
+    function move(e) {
+      var rect = svg.getBoundingClientRect();
+      var x = e.clientX - rect.left;
+      var y = e.clientY - rect.top;
+      var idx = Math.max(0, Math.min(n - 1, Math.floor((x - pad.l) / step)));
+      var px = cx(idx);
+      hg.setAttribute('opacity', 1);
+      vline.setAttribute('x1', px);
+      vline.setAttribute('x2', px);
+      cfg.series.forEach(function (s, k) {
+        var yy = (s.axis === 'right' ? yR : yL)(s.values[idx]);
+        dots[k].setAttribute('cx', px);
+        dots[k].setAttribute('cy', yy);
+      });
+      tip.innerHTML = '<div class="tt">' + cfg.tipTitle(idx) + '</div>' +
+        cfg.tipRows(idx).map(function (r) {
+          return '<div class="tr"><i style="background:' + r.color + '"></i>' + r.name + '<b>' + r.value + '</b></div>';
+        }).join('');
+      tip.style.left = Math.max(56, Math.min(W - 56, px)) + 'px';
+      tip.style.top = Math.max(64, y) + 'px';
+      tip.classList.add('on');
+    }
+    overlay.addEventListener('mousemove', move);
+    overlay.addEventListener('mouseleave', function () {
+      hg.setAttribute('opacity', 0);
+      tip.classList.remove('on');
+    });
+  }
+
+  function drawCharts() {
+    /* 曝光 / 点击 */
+    drawCombo(q('#chartTrend1'), {
+      height: 250,
+      labels: DAILY.map(function (d) { return d.date; }),
+      series: [
+        { name: '曝光量', color: '#2ec5ff', type: 'area', axis: 'left', values: DAILY.map(function (d) { return d.imps; }) },
+        { name: '点击量', color: '#ffb347', type: 'line', axis: 'right', values: DAILY.map(function (d) { return d.clicks; }) }
+      ],
+      fmtLeft: compact,
+      fmtRight: compact,
+      tipTitle: function (i) { return DAILY[i].date + ' · 曝光与点击'; },
+      tipRows: function (i) {
+        return [
+          { name: '曝光量', color: '#2ec5ff', value: nf(DAILY[i].imps) },
+          { name: '点击量', color: '#ffb347', value: nf(DAILY[i].clicks) },
+          { name: '点击率', color: '#64798f', value: pct2(DAILY[i].clicks / DAILY[i].imps * 100) }
+        ];
+      }
+    });
+
+    /* 询盘人数 / 成交额 */
+    drawCombo(q('#chartTrend2'), {
+      height: 250,
+      labels: DAILY.map(function (d) { return d.date; }),
+      series: [
+        { name: '询盘人数', color: '#8b7dff', type: 'bar', axis: 'left', values: DAILY.map(function (d) { return d.inquiryPpl; }) },
+        { name: '成交额', color: '#ff7a29', type: 'line', axis: 'right', values: DAILY.map(function (d) { return d.amount; }) }
+      ],
+      fmtLeft: function (v) { return Math.round(v); },
+      fmtRight: function (v) { return '$' + compact(v); },
+      tipTitle: function (i) { return DAILY[i].date + ' · 询盘与成交'; },
+      tipRows: function (i) {
+        return [
+          { name: '询盘人数', color: '#8b7dff', value: nf(DAILY[i].inquiryPpl) },
+          { name: '询盘量', color: '#64798f', value: nf(DAILY[i].inquiries) + ' 条' },
+          { name: '成交额', color: '#ff7a29', value: usd(DAILY[i].amount) }
+        ];
+      }
+    });
+
+    /* 直通车日花费 / 询盘 */
+    drawCombo(q('#chartP4p'), {
+      height: 250,
+      labels: P4P.daily.map(function (d) { return d.d; }),
+      series: [
+        { name: '花费', color: '#ff7a29', type: 'bar', axis: 'left', values: P4P.daily.map(function (d) { return d.cost; }) },
+        { name: '询盘量', color: '#2ec5ff', type: 'line', axis: 'right', values: P4P.daily.map(function (d) { return d.inq; }) }
+      ],
+      fmtLeft: function (v) { return '$' + Math.round(v); },
+      fmtRight: function (v) { return Math.round(v); },
+      tipTitle: function (i) { return P4P.daily[i].d + ' · 直通车'; },
+      tipRows: function (i) {
+        return [
+          { name: '花费', color: '#ff7a29', value: usd2(P4P.daily[i].cost) },
+          { name: '询盘', color: '#2ec5ff', value: P4P.daily[i].inq + ' 条' },
+          { name: '单条询盘成本', color: '#64798f', value: usd2(P4P.daily[i].cost / P4P.daily[i].inq) }
+        ];
+      }
+    });
+  }
+
+  /* ============================================================
+     十、动效与初始化
+     ============================================================ */
+  function animateBars() {
+    requestAnimationFrame(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-w]'), function (n) {
+        n.style.width = n.getAttribute('data-w') + '%';
+      });
+    });
+  }
+
+  function init() {
+    renderOverview();
+    renderTeam();
+    renderStore();
+    renderSubs();
+    renderP4P();
+    animateNumbers();
+    animateBars();
+    drawCharts();
+    var timer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(timer);
+      timer = setTimeout(drawCharts, 180);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
